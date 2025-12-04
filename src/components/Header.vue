@@ -12,7 +12,7 @@
         </div>
         <div class="nav-link">
           <img class="nav-icon" src="/icons/download.svg" alt="Download Icon" />
-          <a class="nav-item" href="https://flagopen.github.io/RoboCOIN-DataManage/" target="_blank">{{ $t('header.navs.download') }}</a>
+          <a class="nav-item" href="https://flagopen.github.io/RoboCOIN-DataManager/" target="_blank">{{ $t('header.navs.download') }}</a>
         </div>
         <div class="nav-link">
           <img class="nav-icon" src="/icons/github.svg" alt="GitHub Icon" />

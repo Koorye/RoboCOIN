@@ -4,8 +4,24 @@
       <h2 class="section-title">{{ t('collaborating.title') }}</h2>
       <p class="description">{{ t('collaborating.desc') }}</p>
       
+      <!-- BAAI 标志 -->
+      <div class="baai-grid">
+        <div 
+          class="baai-item"
+          @click="openExternalLink(baai.url)"
+          @keydown.enter="openExternalLink(baai.url)"
+          tabindex="0"
+          role="button"
+          :aria-label="`访问 ${baai.name} 官方网站`"
+        >
+          <div class="baai-logo">
+            <img :src="baai.image" :alt="baai.name" />
+          </div>
+        </div>
+      </div>
+
       <!-- 学校部分 -->
-      <div class="partners-grid companies-grid">
+      <div class="partners-grid schools-grid">
         <div 
           v-for="partner in schools" 
           :key="partner.id" 
@@ -16,7 +32,7 @@
           role="button"
           :aria-label="`访问 ${partner.name} 官方网站`"
         >
-          <div class="partner-logo">
+          <div class="school-logo">
             <img :src="partner.image" :alt="partner.name" />
           </div>
           <p class="partner-name">{{ partner.name }}</p>
@@ -35,10 +51,9 @@
           role="button"
           :aria-label="`访问 ${partner.name} 官方网站`"
         >
-          <div class="partner-logo">
+          <div class="company-logo">
             <img :src="partner.image" :alt="partner.name" />
           </div>
-          <p class="partner-name">{{ partner.name }}</p>
         </div>
       </div>
     </div>
@@ -51,8 +66,14 @@ import { computed } from 'vue';
 
 const { t } = useI18n();
 
+const baai = {
+  image: new URL('../assets/logos/baai.png', import.meta.url).href,
+  name: t('collaborating.institutions.baai'),
+  url: 'https://www.baai.ac.cn/'
+}
+
 // 合作伙伴数据（包含外部链接）
-const partners = [
+const schools = [
   {
     id: 1,
     image: new URL('../assets/logos/thu.png', import.meta.url).href,
@@ -107,6 +128,9 @@ const partners = [
     name: t('collaborating.institutions.berkeley'),
     url: 'https://www.berkeley.edu/'
   },
+]
+
+const companies = [
   { 
     id: 10, 
     image: new URL('../assets/logos/mayi.png', import.meta.url).href,
@@ -175,10 +199,6 @@ const partners = [
   },
 ];
 
-// 将合作伙伴数据分为学校和单位两部分[4](@ref)
-const schools = computed(() => partners.filter(partner => partner.id <= 9));
-const companies = computed(() => partners.filter(partner => partner.id > 9));
-
 // 打开外部链接的方法
 const openExternalLink = (url) => {
   if (url && url.startsWith('http')) {
@@ -214,6 +234,52 @@ const openExternalLink = (url) => {
   margin-bottom: 3rem; /* 增加底部间距，为两行网格提供更多空间 */
 }
 
+.baai-grid {
+  display: flex;
+  justify-content: center;
+}
+
+.baai-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  width: 260px;
+  position: relative;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.baai-item:hover {
+  transform: translateY(-5px);
+  border-color: #3498db;
+}
+
+.baai-item:focus {
+  outline: none;
+  border-color: #2980b9;
+}
+
+.baai-logo {
+  width: 300px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.baai-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.3s ease;
+}
+
 /* 网格布局 - 核心部分 */
 .partners-grid {
   display: grid;
@@ -226,7 +292,10 @@ const openExternalLink = (url) => {
 
 /* 学校网格保持原有样式 */
 .schools-grid {
-  /* 学校网格样式不变 */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* 使用 Flexbox 实现居中[6](@ref) */
+  gap: 1rem;
 }
 
 /* 单位网格 - 实现居中显示[6,8](@ref) */
@@ -235,15 +304,7 @@ const openExternalLink = (url) => {
   flex-wrap: wrap;
   justify-content: center; /* 使用 Flexbox 实现居中[6](@ref) */
   gap: 1rem;
-}
-
-.companies-grid .partner-item {
-  flex: 0 0 calc(25% - 1rem); /* 每行最多4个，根据实际需求调整[1](@ref) */
-  max-width: 220px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  margin-top: 3rem; /* 为两个网格之间添加间距 */
 }
 
 .partner-item {
@@ -270,7 +331,7 @@ const openExternalLink = (url) => {
   border-color: #2980b9;
 }
 
-.partner-logo {
+.school-logo {
   width: 200px;
   height: 200px;
   display: flex;
@@ -282,7 +343,44 @@ const openExternalLink = (url) => {
   padding: 10px;
 }
 
-.partner-logo img {
+.school-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.3s ease;
+}
+
+.schools-grid .partner-item {
+  flex: 0 0 calc(25% - 1rem); /* 每行最多4个，根据实际需求调整[1](@ref) */
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.companies-grid .partner-item {
+  flex: 0 0 calc(25% - 1rem); /* 每行最多4个，根据实际需求调整[1](@ref) */
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.company-logo {
+  width: 250px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.company-logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
